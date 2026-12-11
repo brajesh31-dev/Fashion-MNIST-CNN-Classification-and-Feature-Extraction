@@ -197,7 +197,7 @@ FashionVision is a buildless web interface that exposes local model and image lo
 | Research | Load local history and evaluation JSON files; inspect reported metrics |
 | Features | Compute convolutional channel maps and class-specific Grad-CAM from the supplied weights |
 
-The application does not ship a default trained checkpoint. Artifact provenance is self-reported and must be checked independently. An arbitrary photograph is not equivalent to a Fashion-MNIST test image.
+The source checkout does not bundle the checkpoint. A prepared deployment can provide the exact verified experiment model with SHA-256 checking; local file upload remains supported. Artifact provenance is self-reported and must be checked independently. An arbitrary photograph is not equivalent to a Fashion-MNIST test image.
 
 ## Design system
 
@@ -488,7 +488,7 @@ python -m src.visualization runs/double
 F_1=\frac{2PR}{P+R}
 ```
 
-The evaluation module fixes class order and handles undefined precision/recall cases with zero_division=0. Report the test count and checkpoint identity alongside metrics. Consult the recorded experiment result before reporting independent test accuracy. See [model card](MODEL_CARD.md).
+The evaluation module fixes class order and handles undefined precision/recall cases with zero_division=0. Report the test count and checkpoint identity alongside metrics. The completed experiment recorded **89.91% test accuracy**, macro F1 **0.899402**, and best validation accuracy **91.4833%**. See [verified results](docs/EXPERIMENT-RESULTS.md) and the [actual artifact](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48850267144/artifacts/16558930950). See [model card](MODEL_CARD.md).
 
 ## Feature extraction
 
@@ -606,8 +606,8 @@ The historical baseline is commit [54b64c0](https://github.com/brajesh31-dev/Fas
 | Keras/JavaScript parity | Passed on initialized weights | Same CI run |
 | Desktop Chromium | Passed at 1280 × 800 | [Browser run 48847331531](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48847331531) |
 | Mobile Chromium | Passed at 375 × 812 | Same browser run |
-| Full model training | Run initiated; inspect final status | [Experiment run](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48850267144) |
-| Trained checkpoint parity | Not verified | Pending |
+| Full model training | Completed successfully | [Experiment run](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48850267144) |
+| Trained checkpoint parity | Passed; maximum absolute difference 4.6266e-7 | [Experiment results](docs/EXPERIMENT-RESULTS.md) |
 | Dependency audit | Workflow added; verify latest result | Actions |
 | Live hosting | Not verified | Pending |
 
@@ -642,7 +642,7 @@ Actual execution speed depends on browser, CPU, image handling and artifact size
 | [Security audit](.github/workflows/security.yml) | Push, PR, schedule, manual | Dependency and tracked-path checks |
 | [Training](.github/workflows/train.yml) | Manual or versioned experiment request | Full experiments and time-limited artifact |
 | [Pages](.github/workflows/pages.yml) | Confirmed manual dispatch | Scoped static hosting |
-| [CodeQL](.github/workflows/codeql.yml) | Push, PR, schedule, manual | Python and JavaScript static analysis |
+| Native CodeQL default setup | GitHub-managed | Enabled according to CodeQL upload diagnostics; native alerts still require inspection |
 
 ```mermaid
 flowchart TD
@@ -688,6 +688,7 @@ A [manual Pages workflow](.github/workflows/pages.yml) is prepared to package on
 | [Support](SUPPORT.md) | Reporting and troubleshooting |
 | [Roadmap](ROADMAP.md) | Milestones and future scope |
 | [Changelog](CHANGELOG.md) | Unreleased changes |
+| [Verified experiment results](docs/EXPERIMENT-RESULTS.md) | Actual metrics, class results and artifact hashes |
 | [Dataset card](DATASET_CARD.md) | Composition, provenance and limitations |
 | [Development](docs/DEVELOPMENT.md) | Environment and maintenance |
 | [API reference](docs/API-REFERENCE.md) | Python and inference contracts |
@@ -724,9 +725,9 @@ A [manual Pages workflow](.github/workflows/pages.yml) is prepared to package on
 | Browser model export and forward pass | Implemented; synthetic parity passed |
 | Responsive interface | Implemented; historical browser tests passed |
 | Premium README and branding | Added |
-| Full training and recorded model metrics | Run started; review final evidence |
-| Trained artifact parity and distribution | Pending |
-| Grad-CAM and local prediction error analysis | Implemented; synthetic regression passed |
+| Full training and recorded model metrics | Completed: 89.91% independent test accuracy |
+| Trained artifact parity and distribution | Parity passed; workflow artifact available, release pending |
+| Grad-CAM and local prediction error analysis | Implemented, including browser activation and attribution explorer |
 | GitHub Pages deployment | Manual workflow prepared |
 | Stable release | Pending |
 
@@ -735,8 +736,8 @@ A [manual Pages workflow](.github/workflows/pages.yml) is prepared to package on
 - [x] New software modules and scoped MIT license committed.
 - [x] Historical 12-test regression and numerical parity baseline passed.
 - [x] Historical desktop and mobile browser checks passed.
-- [ ] Complete full Fashion-MNIST experiments and independent evaluation.
-- [ ] Verify actual trained artifact export and numerical parity.
+- [x] Complete full Fashion-MNIST experiments and independent evaluation.
+- [x] Verify actual trained artifact export and numerical parity at the experiment commit.
 - [ ] Inspect latest dependency audit and native security findings.
 - [ ] Resolve open PRs and verify branch state.
 - [ ] Activate and verify actual GitHub Pages deployment.
