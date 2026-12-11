@@ -24,7 +24,7 @@ Maintained by **[Brajesh Kumar](https://github.com/brajesh31-dev)** · [Official
 
 </div>
 
-> **Development status:** The CNN, experiment pipeline, local-input browser classifier and research notebook are implemented. No full Fashion-MNIST training run, verified trained checkpoint, measured independent test accuracy, live GitHub Pages deployment or stable release is available yet. Browser checks use synthetic test weights. The supplied original notebook is excluded pending redistribution permission.
+> **Development status:** The CNN, experiment pipeline, local-input browser classifier and research notebook are implemented. A full Fashion-MNIST training run is recorded in [experiment run 48850267144](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48850267144); verify its final result and artifacts before citing any metrics. Live GitHub Pages deployment and stable release are not yet established. Browser checks use synthetic test weights. The supplied original notebook is excluded pending redistribution permission.
 
 ---
 
@@ -149,11 +149,11 @@ Changing the order without retraining and updating evaluation and inference code
 | Checkpoint selection | Yes | No |
 | Classification | With trained checkpoint | With compatible supplied JSON |
 | Class distribution gallery | Notebook | Label cards only |
-| Accuracy and loss curves | Yes, from run history | Not displayed |
-| Confusion matrix and per-class metrics | Yes, after evaluation | Not displayed |
-| Convolutional activation plotting | Yes | Not displayed |
+| Accuracy and loss curves | Yes, from run history | Local history table |
+| Confusion matrix and per-class metrics | Yes, after evaluation | Local confusion matrix and reported accuracy |
+| Convolutional activation plotting | Yes | Interactive channel explorer |
 | Architecture inspection | Model summary | Interactive layer explorer |
-| Grad-CAM | Implemented locally | Not displayed |
+| Grad-CAM | Implemented locally | Interactive class-specific 3 × 3 map |
 | Image resizing and grayscale inversion | Not part of dataset loader | Yes |
 
 Implemented capabilities and available trained artifacts are separate. Model execution mechanics are tested, but full-training evidence is still required.
@@ -194,7 +194,8 @@ FashionVision is a buildless web interface that exposes local model and image lo
 | Scores | Read the ten sorted softmax values and highest-scoring class |
 | Dataset | Inspect label names and partition counts |
 | Architecture | Select a layer to view its output shape and operation |
-| Research | Read the experiment design and follow source links |
+| Research | Load local history and evaluation JSON files; inspect reported metrics |
+| Features | Compute convolutional channel maps and class-specific Grad-CAM from the supplied weights |
 
 The application does not ship a default trained checkpoint. Artifact provenance is self-reported and must be checked independently. An arbitrary photograph is not equivalent to a Fashion-MNIST test image.
 
@@ -212,7 +213,7 @@ The application does not ship a default trained checkpoint. Artifact provenance 
 | Interaction | Native controls, labeled inputs and explicit status |
 | Branding | [Repository-local SVG banner](assets/banners/fashionvision.svg) |
 
-The banner is an architecture schematic, not a prediction, dataset sample or captured screenshot. Actual browser screenshots have not yet been committed.
+The banner is an architecture schematic, not a prediction, dataset sample or captured screenshot. The browser workflow now captures actual desktop and mobile screenshots as run artifacts; repository-local PNG publication remains separate.
 
 ## Usage boundaries
 
@@ -487,7 +488,7 @@ python -m src.visualization runs/double
 F_1=\frac{2PR}{P+R}
 ```
 
-The evaluation module fixes class order and handles undefined precision/recall cases with zero_division=0. Report the test count and checkpoint identity alongside metrics. No new independent test accuracy has been measured yet. See [model card](MODEL_CARD.md).
+The evaluation module fixes class order and handles undefined precision/recall cases with zero_division=0. Report the test count and checkpoint identity alongside metrics. Consult the recorded experiment result before reporting independent test accuracy. See [model card](MODEL_CARD.md).
 
 ## Feature extraction
 
@@ -605,7 +606,7 @@ The historical baseline is commit [54b64c0](https://github.com/brajesh31-dev/Fas
 | Keras/JavaScript parity | Passed on initialized weights | Same CI run |
 | Desktop Chromium | Passed at 1280 × 800 | [Browser run 48847331531](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48847331531) |
 | Mobile Chromium | Passed at 375 × 812 | Same browser run |
-| Full model training | Not executed | Pending |
+| Full model training | Run initiated; inspect final status | [Experiment run](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48850267144) |
 | Trained checkpoint parity | Not verified | Pending |
 | Dependency audit | Workflow added; verify latest result | Actions |
 | Live hosting | Not verified | Pending |
@@ -639,7 +640,9 @@ Actual execution speed depends on browser, CPU, image handling and artifact size
 | [CI](.github/workflows/ci.yml) | Push, PR, manual | Python tests, compilation and JavaScript syntax |
 | [Browser verification](.github/workflows/browser.yml) | Push, PR, manual | Chromium desktop and mobile |
 | [Security audit](.github/workflows/security.yml) | Push, PR, schedule, manual | Dependency and tracked-path checks |
-| [Training](.github/workflows/train.yml) | Manual | Full experiments and time-limited artifact |
+| [Training](.github/workflows/train.yml) | Manual or versioned experiment request | Full experiments and time-limited artifact |
+| [Pages](.github/workflows/pages.yml) | Confirmed manual dispatch | Scoped static hosting |
+| [CodeQL](.github/workflows/codeql.yml) | Push, PR, schedule, manual | Python and JavaScript static analysis |
 
 ```mermaid
 flowchart TD
@@ -655,7 +658,7 @@ flowchart TD
  H --> I[Publication review]
 ```
 
-Dependabot proposes dependency updates. Review interpreter compatibility, full test outcomes and security findings before merging. The training workflow has not yet been dispatched.
+Dependabot proposes dependency updates. Review interpreter compatibility, full test outcomes and security findings before merging. The training workflow accepts manual dispatch or an explicit committed experiment request; [the first full run](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48850267144) was triggered through the latter.
 
 ## Deployment
 
@@ -685,6 +688,14 @@ A [manual Pages workflow](.github/workflows/pages.yml) is prepared to package on
 | [Support](SUPPORT.md) | Reporting and troubleshooting |
 | [Roadmap](ROADMAP.md) | Milestones and future scope |
 | [Changelog](CHANGELOG.md) | Unreleased changes |
+| [Dataset card](DATASET_CARD.md) | Composition, provenance and limitations |
+| [Development](docs/DEVELOPMENT.md) | Environment and maintenance |
+| [API reference](docs/API-REFERENCE.md) | Python and inference contracts |
+| [Performance](docs/PERFORMANCE.md) | Measurement methodology |
+| [Release gates](docs/RELEASE-BLOCKERS.md) | Publication requirements |
+| [Repository settings](docs/REPOSITORY-SETTINGS.md) | Metadata and activation |
+| [Draft release notes](RELEASE_NOTES.md) | Candidate scope |
+| [Citation](CITATION.cff) | Software citation metadata |
 
 ## Troubleshooting
 
@@ -713,7 +724,7 @@ A [manual Pages workflow](.github/workflows/pages.yml) is prepared to package on
 | Browser model export and forward pass | Implemented; synthetic parity passed |
 | Responsive interface | Implemented; historical browser tests passed |
 | Premium README and branding | Added |
-| Full training and recorded model metrics | Pending |
+| Full training and recorded model metrics | Run started; review final evidence |
 | Trained artifact parity and distribution | Pending |
 | Grad-CAM and local prediction error analysis | Implemented; synthetic regression passed |
 | GitHub Pages deployment | Manual workflow prepared |
