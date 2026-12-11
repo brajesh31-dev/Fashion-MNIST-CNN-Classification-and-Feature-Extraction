@@ -24,7 +24,7 @@ Maintained by **[Brajesh Kumar](https://github.com/brajesh31-dev)** · [Official
 
 </div>
 
-> **Development status:** The CNN, experiment pipeline, local-input browser classifier and research notebook are implemented. A full Fashion-MNIST training run is recorded in [experiment run 48850267144](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48850267144); verify its final result and artifacts before citing any metrics. The verified model is deployed on [GitHub Pages](https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/). Live browser checks passed; the first public release candidate is being finalized. The supplied original notebook is excluded pending redistribution permission.
+> **Development status:** The CNN, experiment pipeline, local-input browser classifier and research notebook are implemented. A full Fashion-MNIST training run is recorded in [experiment run 48850267144](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48850267144); verify its final result and artifacts before citing any metrics. The verified model is deployed on [GitHub Pages](https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/). Live browser checks passed; [v0.1.0-rc.1](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/releases/tag/v0.1.0-rc.1) is publicly available as a research prerelease. The supplied original notebook is excluded pending redistribution permission.
 
 ---
 
@@ -175,7 +175,7 @@ The independently developed notebook explores the training partition, shows samp
 | Feature maps | Inspect learned convolutional activations |
 | Interpretation | Discuss limitations and separate historical from reproduced results |
 
-Full notebook execution against Fashion-MNIST has not been verified. Training and test evaluation are disabled by default to avoid accidental expensive runs or repeated test-set consultation.
+All seven notebook code cells executed successfully against Fashion-MNIST and the reviewed checkpoint, generating five plots in [run 48853230705](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48853230705). Training and test evaluation are disabled by default to avoid accidental expensive runs or repeated test-set consultation.
 
 ## Browser laboratory
 
@@ -662,7 +662,7 @@ Dependabot proposes dependency updates. Review interpreter compatibility, full t
 
 ## Deployment
 
-[GitHub Pages](https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/) is the deployed static website. It cannot execute TensorFlow training or a Python server. The interface performs browser inference locally using compatible supplied weights. The website retains noindex pending the separate indexing and metadata review.
+[GitHub Pages](https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/) is the deployed static website. It cannot execute TensorFlow training or a Python server. The interface performs browser inference locally using compatible supplied weights. The source preview retains noindex. Deployment-only canonical, robots and sitemap configuration is prepared; verify the subsequent Pages run before claiming indexing eligibility.
 
 The [publication workflow](.github/workflows/pages.yml) packages the verified checkpoint, aggregate reports and notices with the static interface. [Run 48852334028](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48852334028) passed verification, deployment and live desktop/mobile browser checks. No Render service is deployed.
 
@@ -687,7 +687,7 @@ The [publication workflow](.github/workflows/pages.yml) packages the verified ch
 | [Conduct](CODE_OF_CONDUCT.md) | Participation expectations |
 | [Support](SUPPORT.md) | Reporting and troubleshooting |
 | [Roadmap](ROADMAP.md) | Milestones and future scope |
-| [Changelog](CHANGELOG.md) | Unreleased changes |
+| [Changelog](CHANGELOG.md) | Published candidate and changes |
 | [Verified experiment results](docs/EXPERIMENT-RESULTS.md) | Actual metrics, class results and artifact hashes |
 | [Dataset card](DATASET_CARD.md) | Composition, provenance and limitations |
 | [Development](docs/DEVELOPMENT.md) | Environment and maintenance |
@@ -695,7 +695,7 @@ The [publication workflow](.github/workflows/pages.yml) packages the verified ch
 | [Performance](docs/PERFORMANCE.md) | Measurement methodology |
 | [Release gates](docs/RELEASE-BLOCKERS.md) | Publication requirements |
 | [Repository settings](docs/REPOSITORY-SETTINGS.md) | Metadata and activation |
-| [Draft release notes](RELEASE_NOTES.md) | Candidate scope |
+| [Release notes](RELEASE_NOTES.md) | Candidate scope and evidence |
 | [Citation](CITATION.cff) | Software citation metadata |
 
 ## Troubleshooting
@@ -720,16 +720,16 @@ The [publication workflow](.github/workflows/pages.yml) packages the verified ch
 | --- | --- |
 | Preprocessing, CNN and partition correction | Implemented |
 | Training, comparison and evaluation | Implemented |
-| Research notebook | Added; full execution pending |
+| Research notebook | Executed successfully using reviewed experiment |
 | Feature-map visualization | Implemented |
 | Browser model export and forward pass | Implemented; synthetic parity passed |
 | Responsive interface | Implemented; historical browser tests passed |
 | Premium README and branding | Added |
 | Full training and recorded model metrics | Completed: 89.91% independent test accuracy |
-| Trained artifact parity and distribution | Parity passed; workflow artifact available, release pending |
+| Trained artifact parity and distribution | Parity passed; published research prerelease |
 | Grad-CAM and local prediction error analysis | Implemented, including browser activation and attribution explorer |
 | GitHub Pages deployment | Deployed and live-browser verified |
-| Stable release | Pending |
+| Public research prerelease | Published v0.1.0-rc.1; stable release not claimed |
 
 ## Release readiness
 
@@ -742,7 +742,7 @@ The [publication workflow](.github/workflows/pages.yml) packages the verified ch
 - [ ] Resolve open PRs and verify branch state.
 - [x] Activate and verify actual GitHub Pages deployment.
 - [ ] Review original notebook redistribution rights before including it.
-- [ ] Inspect release archives and publish only verified scope.
+- [x] Inspect release archives and publish only verified research scope.
 
 ## Contribution and governance
 
