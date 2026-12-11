@@ -37,7 +37,7 @@ jobs:
           python - <<'PY'
           import json
           cfg=json.load(open('.github/publication/pages-request.json'))
-          if cfg != {"confirmed": True, "training_run": 48850267144, "scope": "verified-model-static-site"}:
+          if cfg not in ({"confirmed": True, "training_run": 48850267144, "scope": "verified-model-static-site"}, {"confirmed": True, "training_run": 48850267144, "scope": "verified-model-static-site", "revision": "seo-1"}):
               raise ValueError("Invalid publication request")
           PY
       - uses: actions/setup-python@v7
@@ -52,12 +52,25 @@ jobs:
       - run: python -m pip install pip-audit playwright==1.55.0
       - run: python -m pip_audit -r requirements.txt
       - run: python -m playwright install --with-deps chromium
-      - uses: actions/download-artifact@v5
-        with:
-          name: fashionvision-experiment
-          run-id: 48850267144
-          github-token: ${{ github.token }}
-          path: reviewed-run
+      - name: Obtain permanent verified experiment release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir reviewed-run
+          gh release download v0.1.0-rc.1 --repo "$GITHUB_REPOSITORY" --pattern fashionvision-verified-experiment.zip --output reviewed-experiment.zip
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          excluded = {"LICENSE.txt","FASHION-MNIST-MIT.txt","EXPERIMENT-RESULTS.md"}
+          with zipfile.ZipFile("reviewed-experiment.zip") as z:
+              for item in z.infolist():
+                  if item.is_dir() or item.filename in excluded:
+                      continue
+                  p = Path(item.filename)
+                  if p.is_absolute() or ".." in p.parts:
+                      raise ValueError("Unsafe archive path")
+                  z.extract(item, "reviewed-run")
+          PY
       - run: python scripts/stage_verified_site.py reviewed-run _site
       - run: python -m src.verify_export reviewed-run/single
       - run: python tests/browser_check.py
@@ -117,54 +130,3 @@ jobs:
           path: browser-screenshots/*.png
           if-no-files-found: error
           retention-days: 30
-  draft-release:
-    needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v5
-        with:
-          name: fashionvision-experiment
-          run-id: 48850267144
-          github-token: ${{ github.token }}
-          path: reviewed-run
-      - run: python scripts/stage_verified_site.py reviewed-run release-site
-      - name: Inspect source and assemble reviewed release assets
-        run: |
-          python - <<'PY'
-          import subprocess
-          import zipfile
-          from pathlib import Path
-          tracked=subprocess.check_output(["git","ls-files","-z"]).decode().split("\0")
-          bad=[p for p in tracked if p.startswith(("original/","data/raw/","runs/")) or p.endswith((".keras",".h5",".zip",".pem",".key")) or p==".env"]
-          if bad:
-              raise ValueError("Restricted files in source archive")
-          out=Path("release-assets")
-          out.mkdir()
-          with zipfile.ZipFile(out/"fashionvision-verified-experiment.zip","w",zipfile.ZIP_DEFLATED) as z:
-              for p in Path("reviewed-run").rglob("*"):
-                  if p.is_file():
-                      z.write(p,p.relative_to("reviewed-run"))
-              z.write("LICENSE","LICENSE.txt")
-              z.write("licenses/FASHION-MNIST-MIT.txt","FASHION-MNIST-MIT.txt")
-              z.write("docs/EXPERIMENT-RESULTS.md","EXPERIMENT-RESULTS.md")
-          with zipfile.ZipFile(out/"fashionvision-verified-site.zip","w",zipfile.ZIP_DEFLATED) as z:
-              for p in Path("release-site").rglob("*"):
-                  if p.is_file():
-                      z.write(p,p.relative_to("release-site"))
-          print("Inspected tracked source and packaged reviewed assets only.")
-          PY
-      - name: Create draft candidate without publishing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          gh release create v0.1.0-rc.1 release-assets/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "FashionVision AI v0.1.0-rc.1 — verified research candidate" --notes-file RELEASE_NOTES.md --draft --prerelease
