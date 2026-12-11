@@ -14,7 +14,12 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 python -m src.train --epochs 10 --output runs/baseline
 ```
-Training downloads Fashion-MNIST from its official distribution through Keras. Keep the original 10,000-image test set separate from validation. The default pipeline normalizes raw uint8 pixels exactly once. See the dataset and methodology guides as they are added.
+Training downloads Fashion-MNIST from its official distribution through Keras. Keep the original 10,000-image test set separate from validation. The default pipeline normalizes raw uint8 pixels exactly once. See the [dataset guide](data/README.md), [methodology](docs/METHODOLOGY.md), [training guide](docs/TRAINING.md), [architecture](docs/ARCHITECTURE.md) and [model card](MODEL_CARD.md).
+
+## Research notebook and experiments
+[Open the new FashionVision research notebook](notebooks/fashionvision_research.ipynb). It includes the training-partition gallery, input scaling, baseline architecture, opt-in training, validation plots, held-out evaluation and learned activation visualization.
+
+The [training workflow](.github/workflows/train.yml) is prepared for manual dispatch. No full training results have been generated yet. Initial CI run [48846060254](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48846060254) passed nine synthetic-input tests, before the additional comparison tests were added.
 
 ## Roadmap
 Controlled preprocessing comparison, feature maps, notebook, actual model export, browser inference, premium documentation, GitHub Pages and verified release.
