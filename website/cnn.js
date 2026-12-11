@@ -44,7 +44,7 @@
       out[j]=relu?Math.max(0,sum):sum;
     }return out;
   }
-  function forward(pixels,model,inspect=false){
+  function forward(pixels,model,inspect=false,classId=null){
     if(!(pixels instanceof Uint8Array)||pixels.length!==784)throw Error("Expected 784 raw uint8 pixels");
     const l=validate(model);
     let x=Float32Array.from(pixels,v=>v/255);
@@ -54,15 +54,31 @@
     x=pool(a2,11,11,64);
     const a3=conv(x,5,5,64,64,...l[2]);
     x=a3;
-    x=dense(x,...l[3],true);
-    x=dense(x,...l[4],false);
+    const hidden=dense(x,...l[3],true);
+    x=dense(hidden,...l[4],false);
     const max=Math.max(...x), exp=Array.from(x,v=>Math.exp(v-max)), total=exp.reduce((a,b)=>a+b,0);
     const scores=exp.map(v=>v/total);
     if(!scores.every(Number.isFinite))throw Error("Nonfinite inference result");
-    return inspect?{scores,activations:[{name:'conv_1',height:26,width:26,channels:32,values:a1},{name:'conv_2',height:11,width:11,channels:64,values:a2},{name:'conv_3',height:3,width:3,channels:64,values:a3}]}:scores;
+    if(!inspect)return scores;
+    const selected=classId===null?scores.indexOf(Math.max(...scores)):classId;
+    if(!Number.isInteger(selected)||selected<0||selected>9)throw Error("Invalid attribution class");
+    const weights=new Float64Array(64), heat=new Float32Array(9);
+    for(let i=0;i<576;i++){
+      let grad=0;
+      for(let j=0;j<64;j++)if(hidden[j]>0)grad+=l[3][0][i*64+j]*l[4][0][j*10+selected];
+      weights[i%64]+=grad/9;
+    }
+    for(let p=0;p<9;p++){
+      let value=0;for(let k=0;k<64;k++)value+=a3[p*64+k]*weights[k];
+      heat[p]=Math.max(0,value);
+    }
+    const peak=Math.max(...heat);
+    if(!Number.isFinite(peak))throw Error("Nonfinite attribution");
+    if(peak>0)for(let i=0;i<9;i++)heat[i]/=peak;
+    return {scores,selected,heat,activations:[{name:'conv_1',height:26,width:26,channels:32,values:a1},{name:'conv_2',height:11,width:11,channels:64,values:a2},{name:'conv_3',height:3,width:3,channels:64,values:a3}]};
   }
   const predict=(pixels,model)=>forward(pixels,model,false);
-  const inspect=(pixels,model)=>forward(pixels,model,true);
+  const inspect=(pixels,model,classId=null)=>forward(pixels,model,true,classId);
   const api={classes,validate,predict,inspect};
   if(typeof module==="object"&&module.exports)module.exports=api;else root.FashionCNN=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
