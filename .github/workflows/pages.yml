@@ -117,3 +117,54 @@ jobs:
           path: browser-screenshots/*.png
           if-no-files-found: error
           retention-days: 30
+  draft-release:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: fashionvision-experiment
+          run-id: 48850267144
+          github-token: ${{ github.token }}
+          path: reviewed-run
+      - run: python scripts/stage_verified_site.py reviewed-run release-site
+      - name: Inspect source and assemble reviewed release assets
+        run: |
+          python - <<'PY'
+          import subprocess
+          import zipfile
+          from pathlib import Path
+          tracked=subprocess.check_output(["git","ls-files","-z"]).decode().split("\0")
+          bad=[p for p in tracked if p.startswith(("original/","data/raw/","runs/")) or p.endswith((".keras",".h5",".zip",".pem",".key")) or p==".env"]
+          if bad:
+              raise ValueError("Restricted files in source archive")
+          out=Path("release-assets")
+          out.mkdir()
+          with zipfile.ZipFile(out/"fashionvision-verified-experiment.zip","w",zipfile.ZIP_DEFLATED) as z:
+              for p in Path("reviewed-run").rglob("*"):
+                  if p.is_file():
+                      z.write(p,p.relative_to("reviewed-run"))
+              z.write("LICENSE","LICENSE.txt")
+              z.write("licenses/FASHION-MNIST-MIT.txt","FASHION-MNIST-MIT.txt")
+              z.write("docs/EXPERIMENT-RESULTS.md","EXPERIMENT-RESULTS.md")
+          with zipfile.ZipFile(out/"fashionvision-verified-site.zip","w",zipfile.ZIP_DEFLATED) as z:
+              for p in Path("release-site").rglob("*"):
+                  if p.is_file():
+                      z.write(p,p.relative_to("release-site"))
+          print("Inspected tracked source and packaged reviewed assets only.")
+          PY
+      - name: Create draft candidate without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh release create v0.1.0-rc.1 release-assets/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "FashionVision AI v0.1.0-rc.1 — verified research candidate" --notes-file RELEASE_NOTES.md --draft --prerelease
