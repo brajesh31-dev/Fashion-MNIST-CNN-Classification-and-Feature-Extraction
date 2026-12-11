@@ -46,7 +46,7 @@ jobs:
       - run: python -m src.export_browser runs/single --output runs/single/browser-model.json
       - run: python -m src.verify_export runs/single
       - name: Upload experiment artifacts for review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fashionvision-experiment
           path: |
