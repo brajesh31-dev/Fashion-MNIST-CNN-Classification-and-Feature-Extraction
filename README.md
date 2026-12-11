@@ -662,7 +662,7 @@ Dependabot proposes dependency updates. Review interpreter compatibility, full t
 
 ## Deployment
 
-[GitHub Pages](https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/) is the deployed static website. It cannot execute TensorFlow training or a Python server. The interface performs browser inference locally using compatible supplied weights. The source preview retains noindex. Deployment-only canonical, robots and sitemap configuration is prepared; verify the subsequent Pages run before claiming indexing eligibility.
+[GitHub Pages](https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/) is the deployed static website. It cannot execute TensorFlow training or a Python server. The interface performs browser inference locally using compatible supplied weights. Both source previews and the Pages preview retain `noindex`; the deployment does not submit or publish a sitemap.
 
 The [publication workflow](.github/workflows/pages.yml) packages the verified checkpoint, aggregate reports and notices with the static interface. [Run 48852334028](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48852334028) passed verification, deployment and live desktop/mobile browser checks. No Render service is deployed.
 
