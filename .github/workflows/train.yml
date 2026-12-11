@@ -1,5 +1,8 @@
 name: Train and evaluate Fashion-MNIST
 on:
+  push:
+    branches: [main]
+    paths: ['.github/experiments/full-training.json']
   workflow_dispatch:
     inputs:
       epochs:
@@ -20,7 +23,7 @@ jobs:
       CUDA_VISIBLE_DEVICES: '-1'
       TF_NUM_INTEROP_THREADS: '2'
       TF_NUM_INTRAOP_THREADS: '2'
-      EPOCHS: ${{ inputs.epochs }}
+      EPOCHS: ${{ inputs.epochs || '10' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -31,6 +34,18 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - name: Read committed experiment request
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PY'
+          import json, os
+          cfg = json.load(open('.github/experiments/full-training.json'))
+          epochs = cfg['epochs']
+          if type(epochs) is not int or not 1 <= epochs <= 20 or cfg['seed'] != 42:
+              raise ValueError('Invalid committed experiment request')
+          with open(os.environ['GITHUB_ENV'], 'a') as f:
+              f.write(f'EPOCHS={epochs}\n')
+          PY
       - name: Validate experiment inputs
         run: |
           python -c 'import os; e=int(os.environ["EPOCHS"]); assert 1 <= e <= 20'
