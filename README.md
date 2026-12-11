@@ -18,13 +18,13 @@ A modular research laboratory for convolutional neural network classification, c
 [![Browser](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/workflows/browser.yml/badge.svg?branch=main)](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/workflows/browser.yml)
 [![Security](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/workflows/security.yml)
 
-[Quick start](#quick-start) · [Research notebook](notebooks/fashionvision_research.ipynb) · [Model card](MODEL_CARD.md) · [Documentation](#documentation-center)
+[Live website](https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/) · [Quick start](#quick-start) · [Research notebook](notebooks/fashionvision_research.ipynb) · [Model card](MODEL_CARD.md) · [Documentation](#documentation-center)
 
 Maintained by **[Brajesh Kumar](https://github.com/brajesh31-dev)** · [Official portfolio](https://brajesh31.com/)
 
 </div>
 
-> **Development status:** The CNN, experiment pipeline, local-input browser classifier and research notebook are implemented. A full Fashion-MNIST training run is recorded in [experiment run 48850267144](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48850267144); verify its final result and artifacts before citing any metrics. Live GitHub Pages deployment and stable release are not yet established. Browser checks use synthetic test weights. The supplied original notebook is excluded pending redistribution permission.
+> **Development status:** The CNN, experiment pipeline, local-input browser classifier and research notebook are implemented. A full Fashion-MNIST training run is recorded in [experiment run 48850267144](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48850267144); verify its final result and artifacts before citing any metrics. The verified model is deployed on [GitHub Pages](https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/). Live browser checks passed; the first public release candidate is being finalized. The supplied original notebook is excluded pending redistribution permission.
 
 ---
 
@@ -197,7 +197,7 @@ FashionVision is a buildless web interface that exposes local model and image lo
 | Research | Load local history and evaluation JSON files; inspect reported metrics |
 | Features | Compute convolutional channel maps and class-specific Grad-CAM from the supplied weights |
 
-The source checkout does not bundle the checkpoint. A prepared deployment can provide the exact verified experiment model with SHA-256 checking; local file upload remains supported. Artifact provenance is self-reported and must be checked independently. An arbitrary photograph is not equivalent to a Fashion-MNIST test image.
+The source checkout does not bundle the checkpoint. The live deployment provides the exact verified experiment model with SHA-256 checking; local file upload remains supported. Artifact provenance is self-reported and must be checked independently. An arbitrary photograph is not equivalent to a Fashion-MNIST test image.
 
 ## Design system
 
@@ -609,7 +609,7 @@ The historical baseline is commit [54b64c0](https://github.com/brajesh31-dev/Fas
 | Full model training | Completed successfully | [Experiment run](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48850267144) |
 | Trained checkpoint parity | Passed; maximum absolute difference 4.6266e-7 | [Experiment results](docs/EXPERIMENT-RESULTS.md) |
 | Dependency audit | Workflow added; verify latest result | Actions |
-| Live hosting | Not verified | Pending |
+| Live hosting | Verified | [GitHub Pages](https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/) |
 
 A later baseline, [cc00a22](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/commit/cc00a2212065be267ede28b8db575ad392104528), passed 16 tests (2 warnings), including Grad-CAM and error summary regression, along with browser and security workflows. See [CI run 48849220956](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48849220956). The final commit requires separate verification.
 
@@ -662,9 +662,9 @@ Dependabot proposes dependency updates. Review interpreter compatibility, full t
 
 ## Deployment
 
-GitHub Pages is the intended static website target. It cannot execute TensorFlow training or a Python server. The interface performs browser inference locally using compatible supplied weights. The current website has noindex metadata while publication is pending.
+[GitHub Pages](https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/) is the deployed static website. It cannot execute TensorFlow training or a Python server. The interface performs browser inference locally using compatible supplied weights. The website retains noindex pending the separate indexing and metadata review.
 
-A [manual Pages workflow](.github/workflows/pages.yml) is prepared to package only the static interface after verification. Pages activation, dispatch and actual public URL verification remain required. No Render service is planned. A future bundled model must have verified provenance, evaluation and redistribution rights before publication.
+The [publication workflow](.github/workflows/pages.yml) packages the verified checkpoint, aggregate reports and notices with the static interface. [Run 48852334028](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48852334028) passed verification, deployment and live desktop/mobile browser checks. No Render service is deployed.
 
 ## Documentation center
 
@@ -728,7 +728,7 @@ A [manual Pages workflow](.github/workflows/pages.yml) is prepared to package on
 | Full training and recorded model metrics | Completed: 89.91% independent test accuracy |
 | Trained artifact parity and distribution | Parity passed; workflow artifact available, release pending |
 | Grad-CAM and local prediction error analysis | Implemented, including browser activation and attribution explorer |
-| GitHub Pages deployment | Manual workflow prepared |
+| GitHub Pages deployment | Deployed and live-browser verified |
 | Stable release | Pending |
 
 ## Release readiness
@@ -740,7 +740,7 @@ A [manual Pages workflow](.github/workflows/pages.yml) is prepared to package on
 - [x] Verify actual trained artifact export and numerical parity at the experiment commit.
 - [ ] Inspect latest dependency audit and native security findings.
 - [ ] Resolve open PRs and verify branch state.
-- [ ] Activate and verify actual GitHub Pages deployment.
+- [x] Activate and verify actual GitHub Pages deployment.
 - [ ] Review original notebook redistribution rights before including it.
 - [ ] Inspect release archives and publish only verified scope.
 
