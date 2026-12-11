@@ -49,11 +49,11 @@ try:
             assert page.locator("main").count()==1 and page.locator("h1").count()==1
             assert page.evaluate("""Array.from(document.querySelectorAll('input,select')).every(e => e.labels && e.labels.length > 0)"""), "Unlabeled form control"
             assert page.evaluate("""Array.from(document.querySelectorAll('[id]')).map(e=>e.id).length === new Set(Array.from(document.querySelectorAll('[id]')).map(e=>e.id)).size"""), "Duplicate IDs"
+            expect(page.locator('meta[name="robots"]')).to_have_attribute("content","noindex")
             if os.environ.get("BUNDLED_MODEL"):
-                expect(page.locator('meta[name="robots"]')).to_have_attribute("content","index,follow")
-                expect(page.locator('link[rel="canonical"]')).to_have_attribute("href","https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/")
-                assert page.request.get(URL.rstrip("/")+"/sitemap.xml").ok
-                assert page.request.get(URL.rstrip("/")+"/robots.txt").ok
+                robots = page.request.get(URL.rstrip("/")+"/robots.txt")
+                assert robots.ok and robots.text().splitlines() == ["User-agent: *", "Disallow: /"]
+                assert page.request.get(URL.rstrip("/")+"/sitemap.xml").status == 404
             expect(page.locator("#predict")).to_be_disabled()
             expect(page.locator("#classes article")).to_have_count(10)
             page.locator("#layers button").nth(6).click()
