@@ -14,5 +14,5 @@
 - Published [v0.1.0-rc.1](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/releases/tag/v0.1.0-rc.1) with reviewed model and site archives.
 
 ## Unreleased
-- Deployment-only canonical metadata and sitemap; future deployments use permanent release assets rather than expiring workflow artifacts.
+- The Pages preview remains non-indexed; future deployments use permanent release assets rather than expiring workflow artifacts.
 - Manual accessibility and native security alert review remain outstanding. No stable production release is claimed.
