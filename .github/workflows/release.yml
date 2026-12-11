@@ -1,0 +1,72 @@
+name: Publish verified research candidate
+on:
+  push:
+    branches: [main]
+    paths: ['.github/publication/release-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fashionvision-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate exact successful deployment, experiment and notebook runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, subprocess, os
+          repo=os.environ["GITHUB_REPOSITORY"]
+          cfg=json.load(open(".github/publication/release-request.json"))
+          expected={"confirmed":True,"tag":"v0.1.0-rc.1","target":"fdab8e56e649e9098200e15236d1ba8f6db5d2b4","scope":"research-prerelease"}
+          if cfg!=expected:
+              raise ValueError("Invalid release request")
+          for run,sha in [(48850267144,"66a56696555808a51f07d6d998ad822d17724a37"),(48852334028,cfg["target"]),(48853230705,"aca6c7558636e96c15afd8164e3bc548d110f9c1"),(48852334211,cfg["target"]),(48852333836,cfg["target"]),(48852333970,cfg["target"])]:
+              r=json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/runs/{run}"]))
+              if r["conclusion"]!="success" or r["head_sha"]!=sha or r["head_branch"]!="main":
+                  raise ValueError(f"Unverified prerequisite {run}")
+          print("All required recorded runs succeeded on exact revisions.")
+          PY
+      - name: Validate draft and publish only the reviewed prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, subprocess, os
+          repo=os.environ["GITHUB_REPOSITORY"]
+          tag="v0.1.0-rc.1"
+          target="fdab8e56e649e9098200e15236d1ba8f6db5d2b4"
+          def api(path):
+              return json.loads(subprocess.check_output(["gh","api",path]))
+          releases=api(f"repos/{repo}/releases?per_page=100")
+          matching=[r for r in releases if r["tag_name"]==tag]
+          if len(matching)!=1:
+              raise ValueError("Expected one reviewed release candidate")
+          draft=matching[0]
+          if not draft["draft"] or not draft["prerelease"] or draft["target_commitish"]!=target:
+              raise ValueError("Draft scope or target mismatch")
+          assets=api(f"repos/{repo}/releases/{draft['id']}/assets")
+          if {a["name"] for a in assets}!={"fashionvision-verified-experiment.zip","fashionvision-verified-site.zip"} or any(a["state"]!="uploaded" or a["size"]<=0 for a in assets):
+              raise ValueError("Unexpected release assets")
+          notes=open("RELEASE_NOTES.md").read()
+          notes+="\n\nVerified source revision: `"+target+"`. The research notebook verification run 48853230705 also passed all seven code cells and produced five plots using the reviewed experiment, with retraining and test reevaluation disabled. This is a prerelease, not a stable production release.\n"
+          payload={"draft":False,"prerelease":True,"make_latest":"false","body":notes}
+          result=json.loads(subprocess.check_output(["gh","api","--method","PATCH",f"repos/{repo}/releases/{draft['id']}","--input","-"],input=json.dumps(payload).encode()))
+          if result["draft"] or not result["prerelease"]:
+              raise ValueError("Release status unexpected")
+          commit=api(f"repos/{repo}/commits/{tag}")
+          if commit["sha"]!=target:
+              raise ValueError("Published tag target mismatch")
+          print("Published verified research prerelease:",result["html_url"])
+          PY
