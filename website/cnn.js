@@ -44,20 +44,25 @@
       out[j]=relu?Math.max(0,sum):sum;
     }return out;
   }
-  function predict(pixels,model){
+  function forward(pixels,model,inspect=false){
     if(!(pixels instanceof Uint8Array)||pixels.length!==784)throw Error("Expected 784 raw uint8 pixels");
     const l=validate(model);
     let x=Float32Array.from(pixels,v=>v/255);
-    x=pool(conv(x,28,28,1,32,...l[0]),26,26,32);
-    x=pool(conv(x,13,13,32,64,...l[1]),11,11,64);
-    x=conv(x,5,5,64,64,...l[2]);
+    const a1=conv(x,28,28,1,32,...l[0]);
+    x=pool(a1,26,26,32);
+    const a2=conv(x,13,13,32,64,...l[1]);
+    x=pool(a2,11,11,64);
+    const a3=conv(x,5,5,64,64,...l[2]);
+    x=a3;
     x=dense(x,...l[3],true);
     x=dense(x,...l[4],false);
     const max=Math.max(...x), exp=Array.from(x,v=>Math.exp(v-max)), total=exp.reduce((a,b)=>a+b,0);
     const scores=exp.map(v=>v/total);
     if(!scores.every(Number.isFinite))throw Error("Nonfinite inference result");
-    return scores;
+    return inspect?{scores,activations:[{name:'conv_1',height:26,width:26,channels:32,values:a1},{name:'conv_2',height:11,width:11,channels:64,values:a2},{name:'conv_3',height:3,width:3,channels:64,values:a3}]}:scores;
   }
-  const api={classes,validate,predict};
+  const predict=(pixels,model)=>forward(pixels,model,false);
+  const inspect=(pixels,model)=>forward(pixels,model,true);
+  const api={classes,validate,predict,inspect};
   if(typeof module==="object"&&module.exports)module.exports=api;else root.FashionCNN=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
