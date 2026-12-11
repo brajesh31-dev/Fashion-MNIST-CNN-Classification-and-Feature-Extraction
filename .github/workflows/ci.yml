@@ -29,3 +29,4 @@ jobs:
       - run: python -m pytest -q
       - run: node --check website/cnn.js
       - run: node --check website/app.js
+      - run: python scripts/check_docs.py
