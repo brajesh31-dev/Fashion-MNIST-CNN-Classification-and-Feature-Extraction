@@ -40,7 +40,7 @@ try:
         raise RuntimeError("Preview server did not start")
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for width,height in [(1280,800),(375,812)]:
+        for width,height in [(1280,800),(375,812),(320,720)]:
             page = browser.new_page(viewport={"width":width,"height":height})
             errors = []
             page.on("pageerror",lambda error:errors.append(str(error)))
