@@ -141,3 +141,20 @@ loadReport("metrics-file","metrics-status","matrix-rows",(d,body,status)=>{
   m.forEach((r,i)=>appendRow(body,[i,...r]));
   status.textContent="Reported accuracy: "+(d.accuracy*100).toFixed(2)+"% · "+total+" samples (unverified local report).";
 });
+
+el("bundled-model").addEventListener("click",async()=>{
+  const version=++modelVersion;model=null;el("model").value="";update();el("model-status").textContent="Loading verified experiment model.";
+  try{
+    const response=await fetch("model/browser-model.json",{cache:"no-store"});
+    if(!response.ok)throw Error("Model not included in this preview");
+    const bytes=await response.arrayBuffer();
+    if(bytes.byteLength>8000000)throw Error("Model exceeds size limit");
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
+    if(hash!=="d3ce52a02094c2052a4892d2c235cfbee5e0b867883bdb5886c26a138d7b86e1")throw Error("Model integrity check failed");
+    const candidate=JSON.parse(new TextDecoder().decode(bytes));
+    FashionCNN.validate(candidate);
+    if(!provenanceOK(candidate.provenance)||candidate.provenance.checkpoint_sha256!=="653d9dcff8a033d9ac85bb75078b9723cb220ecf4c5da251ea7548980b18ef27")throw Error("Checkpoint mismatch");
+    if(version!==modelVersion)return;
+    model=candidate;el("model-status").textContent="Verified experiment model loaded (run 48850267144).";update();
+  }catch(e){if(version!==modelVersion)return;el("model-status").textContent="Bundled model unavailable: "+e.message+". Load an exported JSON locally.";update();}
+});
