@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+runs/
+data/raw/
+original/
+*.keras
+*.h5
+.env
