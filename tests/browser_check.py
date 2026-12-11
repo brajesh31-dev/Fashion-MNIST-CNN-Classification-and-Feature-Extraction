@@ -11,7 +11,7 @@ from urllib.request import urlopen
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
-URL = "http://127.0.0.1:8765/"
+URL = os.environ.get("LIVE_URL", "http://127.0.0.1:8765/")
 def png():
     def chunk(name, data):
         return struct.pack(">I",len(data))+name+data+struct.pack(">I",zlib.crc32(name+data))
@@ -28,7 +28,7 @@ def fixture():
             "layers":layers,"provenance":{"kind":"trained_checkpoint","checkpoint_sha256":"0"*64,
             "metadata":{"normalization":"single","parameters":93322},"test_count":10000,"test_accuracy":0}}
 
-server = subprocess.Popen([sys.executable,"-m","http.server","8765","--bind","127.0.0.1","--directory",str(ROOT/"website")],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+server = subprocess.Popen([sys.executable,"-m","http.server","8765","--bind","127.0.0.1","--directory",str(ROOT/os.environ.get("SITE_ROOT","website"))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 try:
     for _ in range(50):
         try:
@@ -54,6 +54,11 @@ try:
             page.locator("#image").set_input_files({"name":"sample.png","mimeType":"image/png","buffer":png()})
             expect(page.locator("#image-status")).to_contain_text("784 grayscale pixels")
             expect(page.locator("#predict")).to_be_disabled()
+            if os.environ.get("BUNDLED_MODEL"):
+                page.locator("#bundled-model").click()
+                expect(page.locator("#model-status")).to_contain_text("Verified experiment model loaded",timeout=15000)
+                page.locator("#predict").click()
+                expect(page.locator("#scores li")).to_have_count(10)
             page.locator("#model").set_input_files({"name":"synthetic-test-only.json","mimeType":"application/json","buffer":json.dumps(fixture()).encode()})
             expect(page.locator("#model-status")).to_contain_text("Compatible model loaded")
             page.locator("#predict").click()
