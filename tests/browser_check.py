@@ -1,5 +1,6 @@
 """Check the static UI on Chromium with an explicit synthetic test fixture."""
 import json
+import os
 import struct
 import subprocess
 import sys
@@ -62,7 +63,23 @@ try:
             expect(page.locator("#scores li")).to_have_count(0)
             page.locator("#predict").click()
             expect(page.locator("#scores li")).to_have_count(10)
+            page.locator("#inspect").click()
+            expect(page.locator("#activation-summary")).to_contain_text("conv_1")
+            page.locator("#feature-layer").select_option("2")
+            expect(page.locator("#activation-summary")).to_contain_text("3 × 3")
+            page.locator("#attribution-class").select_option("3")
+            expect(page.locator("#heat-summary")).to_contain_text("Dress")
+            history={"accuracy":[.5,.6],"val_accuracy":[.4,.5],"loss":[1.2,1.0],"val_loss":[1.3,1.1]}
+            page.locator("#history-file").set_input_files({"name":"fixture.json","mimeType":"application/json","buffer":json.dumps(history).encode()})
+            expect(page.locator("#history-rows tr")).to_have_count(2)
+            metrics={"accuracy":1,"test_count":10,"confusion_matrix":[[int(i==j) for j in range(10)] for i in range(10)]}
+            page.locator("#metrics-file").set_input_files({"name":"fixture.json","mimeType":"application/json","buffer":json.dumps(metrics).encode()})
+            expect(page.locator("#matrix-rows tr")).to_have_count(11)
             page.reload()
+            if os.environ.get("CAPTURE_SCREENSHOTS"):
+                out=ROOT/"browser-screenshots"
+                out.mkdir(exist_ok=True)
+                page.screenshot(path=str(out/f"fashionvision-{width}x{height}.png"),full_page=True)
             page.keyboard.press("Tab")
             expect(page.locator(".skip")).to_be_focused()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
