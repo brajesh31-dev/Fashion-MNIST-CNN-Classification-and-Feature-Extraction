@@ -44,6 +44,7 @@ jobs:
       - run: python -m src.visualization runs/double
       - run: python -m src.error_analysis runs/single
       - run: python -m src.export_browser runs/single --output runs/single/browser-model.json
+      - run: python -m src.verify_export runs/single
       - name: Upload experiment artifacts for review
         uses: actions/upload-artifact@v4
         with:
@@ -55,6 +56,7 @@ jobs:
             runs/single/test_metrics.json
             runs/single/error_summary.json
             runs/single/browser-model.json
+            runs/single/browser_parity.json
             runs/single/figures/training.png
             runs/single/figures/confusion.png
             runs/double/metadata.json
