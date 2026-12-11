@@ -39,17 +39,11 @@ def stage(source, output):
         shutil.copyfile(source/original,output/"reports"/name)
     shutil.copyfile(root/"LICENSE",output/"LICENSE.txt")
     shutil.copyfile(root/"licenses/FASHION-MNIST-MIT.txt",output/"FASHION-MNIST-MIT.txt")
-    # Only the reviewed deployment is indexable; source previews retain noindex.
-    url = "https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/"
-    index = output/"index.html"
-    html = index.read_text(encoding="utf-8")
+    # Preserve the public preview's crawler restrictions.
     marker = '<meta name="robots" content="noindex">'
-    if html.count(marker) != 1:
+    if (output/"index.html").read_text(encoding="utf-8").count(marker) != 1:
         raise ValueError("Unexpected robots metadata")
-    html = html.replace(marker, '<meta name="robots" content="index,follow">\n<link rel="canonical" href="'+url+'">\n<meta property="og:url" content="'+url+'">')
-    index.write_text(html, encoding="utf-8")
-    (output/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+url+"sitemap.xml\n", encoding="utf-8")
-    (output/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+url+'</loc></url></urlset>\n', encoding="utf-8")
+    (output/"robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     print("Verified exact model and report hashes; staged static interface without raw dataset or original notebook.")
 if __name__=="__main__":
     stage(sys.argv[1],sys.argv[2])
