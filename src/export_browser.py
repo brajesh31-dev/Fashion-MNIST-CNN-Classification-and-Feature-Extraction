@@ -38,9 +38,12 @@ def export_run(run, output):
     if metrics["test_count"] != 10000 or not 0 <= metrics["accuracy"] <= 1:
         raise ValueError("Expected recorded held-out evaluation")
     checkpoint = run/"best.keras"
+    digest = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+    if metrics.get("checkpoint_sha256") != digest:
+        raise ValueError("Evaluation does not identify this checkpoint")
     model = tf.keras.models.load_model(checkpoint, safe_mode=True)
     payload = export_model(model, provenance={"kind":"trained_checkpoint",
-        "checkpoint_sha256":hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+        "checkpoint_sha256":digest,
         "metadata":meta, "test_accuracy":metrics["accuracy"], "test_count":metrics["test_count"]})
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x", encoding="utf-8") as f:
