@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use the newly developed FashionVision AI software, please cite this repository and cite Fashion-MNIST separately."
+title: "FashionVision AI: Fashion-MNIST CNN Classification and Feature Extraction"
+type: software
+authors:
+  - family-names: Kumar
+    given-names: Brajesh
+repository-code: "https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction"
+url: "https://brajesh31.com/"
+license: MIT
+abstract: "Modular CNN research software with controlled normalization experiments, local browser inference, and reproducible evaluation tools. This citation does not claim authorship of the upstream dataset or supplied original notebook."
