@@ -153,7 +153,7 @@ Changing the order without retraining and updating evaluation and inference code
 | Confusion matrix and per-class metrics | Yes, after evaluation | Not displayed |
 | Convolutional activation plotting | Yes | Not displayed |
 | Architecture inspection | Model summary | Interactive layer explorer |
-| Grad-CAM | Planned | Planned |
+| Grad-CAM | Implemented locally | Not displayed |
 | Image resizing and grayscale inversion | Not part of dataset loader | Yes |
 
 Implemented capabilities and available trained artifacts are separate. Model execution mechanics are tested, but full-training evidence is still required.
@@ -504,7 +504,13 @@ model = tf.keras.models.load_model("runs/single/best.keras", safe_mode=True)
 # plot_feature_maps(maps, "runs/single/features")
 ```
 
-Activation plots show channel responses with individual color scales. They are not causal explanations or class-specific attribution maps. Grad-CAM is a planned extension, not a current capability.
+Activation plots show channel responses with individual color scales. They are not causal explanations or class-specific attribution maps. Grad-CAM is implemented in src/explain.py and the local error analysis CLI. The default 3 × 3 attribution map is spatially coarse. See [explainability](docs/EXPLAINABILITY.md) for the method and limits.
+
+```bash
+python -m src.error_analysis runs/single
+```
+
+The error summary reports off-diagonal class counts and high-score incorrect predictions. Do not use held-out errors to tune the model and then claim test independence.
 
 ## Model export
 
@@ -530,7 +536,7 @@ sequenceDiagram
  J-->>U: Ten softmax scores
 ```
 
-The browser uses channels-last kernel order and supports the fixed architecture only. No TensorFlow.js dependency or server is needed. Initialized-weight parity passed; trained-model parity remains required.
+The browser uses channels-last kernel order and supports the fixed architecture only. No TensorFlow.js dependency or server is needed. Initialized-weight parity passed. Run `python -m src.verify_export runs/single` after export to verify the actual checkpoint on deterministic synthetic inputs; this is included in the manual training workflow. No trained-checkpoint parity result is available yet.
 
 ## Python API
 
@@ -604,6 +610,8 @@ The historical baseline is commit [54b64c0](https://github.com/brajesh31-dev/Fas
 | Dependency audit | Workflow added; verify latest result | Actions |
 | Live hosting | Not verified | Pending |
 
+A later baseline, [cc00a22](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/commit/cc00a2212065be267ede28b8db575ad392104528), passed 16 tests (2 warnings), including Grad-CAM and error summary regression, along with browser and security workflows. See [CI run 48849220956](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48849220956). The final commit requires separate verification.
+
 The numerical tolerance used by the parity test is rtol=1e-4 and atol=1e-5. These results do not establish trained-model accuracy, scientific validity beyond the tested contracts, full accessibility compliance or production readiness. Check the workflow badges and exact commit runs for new revisions.
 
 ## Accessibility
@@ -653,7 +661,7 @@ Dependabot proposes dependency updates. Review interpreter compatibility, full t
 
 GitHub Pages is the intended static website target. It cannot execute TensorFlow training or a Python server. The interface performs browser inference locally using compatible supplied weights. The current website has noindex metadata while publication is pending.
 
-Pages activation, deployment automation and actual public URL verification are still required. No Render service is planned. A future bundled model must have verified provenance, evaluation and redistribution rights before publication.
+A [manual Pages workflow](.github/workflows/pages.yml) is prepared to package only the static interface after verification. Pages activation, dispatch and actual public URL verification remain required. No Render service is planned. A future bundled model must have verified provenance, evaluation and redistribution rights before publication.
 
 ## Documentation center
 
@@ -665,6 +673,8 @@ Pages activation, deployment automation and actual public URL verification are s
 | [Training](docs/TRAINING.md) | Local commands and GitHub workflow |
 | [Inference](docs/INFERENCE.md) | Export format, browser contract and limitations |
 | [Testing](docs/TESTING.md) | Regression and browser evidence |
+| [Explainability](docs/EXPLAINABILITY.md) | Grad-CAM and error analysis |
+| [Deployment guide](docs/DEPLOYMENT.md) | Scoped Pages publication |
 | [Model card](MODEL_CARD.md) | Intended use and unmeasured limitations |
 | [Website](website/README.md) | Local static preview |
 | [Licensing](docs/LICENSING.md) | Software and external source rights |
@@ -705,8 +715,8 @@ Pages activation, deployment automation and actual public URL verification are s
 | Premium README and branding | Added |
 | Full training and recorded model metrics | Pending |
 | Trained artifact parity and distribution | Pending |
-| Grad-CAM and prediction error explorer | Planned |
-| GitHub Pages deployment | Pending |
+| Grad-CAM and local prediction error analysis | Implemented; synthetic regression passed |
+| GitHub Pages deployment | Manual workflow prepared |
 | Stable release | Pending |
 
 ## Release readiness
