@@ -11,3 +11,7 @@ Before releasing the full trained-model project:
 - Inspect tag/source contents and publish an accurately scoped release.
 
 A static interface without bundled weights is a narrower deliverable. Do not describe a prepared workflow or local smoke test as a deployed, trained product. No stable release has been created.
+
+## Verified milestones and scope
+
+Full experiments, checkpoint/export parity, 17 regression tests, 99 local links, dependency audit and staged/live Chromium tests passed in publication run 48852334028. A draft research candidate has been created. Native alert inspection, complete manual accessibility assessment and metadata configuration remain outstanding. The original notebook is outside the candidate scope and must not be redistributed without permission. The candidate is not a stable production release.
