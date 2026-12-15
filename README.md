@@ -73,7 +73,7 @@ The research pipeline addresses these issues by enforcing an explicit raw-pixel 
 | Analyze intermediate representations | Convolutional activation extraction and plotting |
 | Enable local inference | Browser-compatible JSON weights and dependency-free JavaScript CNN |
 | Verify engineering behavior | Python tests, Keras/JavaScript numerical parity and Chromium regression |
-| Prepare static hosting | GitHub Pages as the intended deployment target |
+| Publish a static laboratory | Verified GitHub Pages deployment with the reviewed browser export |
 
 ## Project at a glance
 
@@ -91,7 +91,7 @@ The research pipeline addresses these issues by enforcing an explicit raw-pixel 
 | Python target | 3.11 |
 | Model artifact | Keras checkpoint; JSON browser export |
 | Website | HTML, CSS and vanilla JavaScript |
-| Hosting | GitHub Pages planned |
+| Hosting | GitHub Pages: reviewed static laboratory |
 | License | MIT for newly developed repository software |
 
 The model parameter count is verified by the synthetic regression suite. The official dataset dimensions are documented upstream. Neither fact represents a newly measured classification score.
@@ -156,7 +156,7 @@ Changing the order without retraining and updating evaluation and inference code
 | Grad-CAM | Implemented locally | Interactive class-specific 3 × 3 map |
 | Image resizing and grayscale inversion | Not part of dataset loader | Yes |
 
-Implemented capabilities and available trained artifacts are separate. Model execution mechanics are tested, but full-training evidence is still required.
+The source checkout runs the interface without bundled weights. The [reviewed Pages deployment](https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/) includes the verified export from the [recorded experiment](docs/EXPERIMENT-RESULTS.md).
 
 ## Research notebook
 
@@ -274,7 +274,7 @@ See [architecture guide](docs/ARCHITECTURE.md).
 | Playwright / Chromium | Desktop and mobile verification |
 | pip-audit | Known dependency vulnerability auditing |
 | GitHub Actions | Automated checks and manual training |
-| GitHub Pages | Intended static hosting target |
+| GitHub Pages | Hosts the verified static browser laboratory |
 
 ## Repository structure
 
@@ -488,7 +488,7 @@ python -m src.visualization runs/double
 F_1=\frac{2PR}{P+R}
 ```
 
-The evaluation module fixes class order and handles undefined precision/recall cases with zero_division=0. Report the test count and checkpoint identity alongside metrics. The completed experiment recorded **89.91% test accuracy**, macro F1 **0.899402**, and best validation accuracy **91.4833%**. See [verified results](docs/EXPERIMENT-RESULTS.md) and the [actual artifact](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/runs/48850267144/artifacts/16558930950). See [model card](MODEL_CARD.md).
+The evaluation module fixes class order and handles undefined precision/recall cases with zero_division=0. Report the test count and checkpoint identity alongside metrics. The completed experiment recorded **89.91% test accuracy**, macro F1 **0.899402**, and best validation accuracy **91.4833%**. See [verified results](docs/EXPERIMENT-RESULTS.md) and the [permanent research archive](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/releases/tag/v0.1.0-rc.1). See [model card](MODEL_CARD.md).
 
 ## Feature extraction
 
@@ -537,7 +537,7 @@ sequenceDiagram
  J-->>U: Ten softmax scores
 ```
 
-The browser uses channels-last kernel order and supports the fixed architecture only. No TensorFlow.js dependency or server is needed. Initialized-weight parity passed. Run `python -m src.verify_export runs/single` after export to verify the actual checkpoint on deterministic synthetic inputs; this is included in the manual training workflow. No trained-checkpoint parity result is available yet.
+The browser uses channels-last kernel order and supports the fixed architecture only. No TensorFlow.js dependency or server is needed. Initialized-weight parity passed. Run `python -m src.verify_export runs/single` after export to verify the actual checkpoint on deterministic synthetic inputs; this is included in the manual training workflow. The reviewed trained export passed numerical parity; see [experiment results](docs/EXPERIMENT-RESULTS.md) for the exact artifact and tolerances.
 
 ## Python API
 
@@ -641,7 +641,7 @@ Actual execution speed depends on browser, CPU, image handling and artifact size
 | [Browser verification](.github/workflows/browser.yml) | Push, PR, manual | Chromium desktop and mobile |
 | [Security audit](.github/workflows/security.yml) | Push, PR, schedule, manual | Dependency and tracked-path checks |
 | [Training](.github/workflows/train.yml) | Manual or versioned experiment request | Full experiments and time-limited artifact |
-| [Pages](.github/workflows/pages.yml) | Confirmed manual dispatch | Scoped static hosting |
+| [Pages](.github/workflows/pages.yml) | Confirmed manual dispatch or explicit publication request | Scoped static hosting |
 | Native CodeQL default setup | GitHub-managed | Enabled according to CodeQL upload diagnostics; native alerts still require inspection |
 
 ```mermaid
@@ -739,9 +739,9 @@ The [publication workflow](.github/workflows/pages.yml) packages the verified ch
 - [x] Complete full Fashion-MNIST experiments and independent evaluation.
 - [x] Verify actual trained artifact export and numerical parity at the experiment commit.
 - [ ] Inspect latest dependency audit and native security findings.
-- [ ] Resolve open PRs and verify branch state.
+- [x] Verify there are no open PRs and only `main` remains for this maintenance pass.
 - [x] Activate and verify actual GitHub Pages deployment.
-- [ ] Review original notebook redistribution rights before including it.
+- [ ] Verify redistribution rights before any future inclusion of the original supplied notebook. It remains outside the current release.
 - [x] Inspect release archives and publish only verified research scope.
 
 ## Contribution and governance
