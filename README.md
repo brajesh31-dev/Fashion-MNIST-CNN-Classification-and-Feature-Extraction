@@ -18,7 +18,7 @@ A modular research laboratory for convolutional neural network classification, c
 [![Browser](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/workflows/browser.yml/badge.svg?branch=main)](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/workflows/browser.yml)
 [![Security](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/brajesh31-dev/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/actions/workflows/security.yml)
 
-[Live website](https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/) · [Quick start](#quick-start) · [Research notebook](notebooks/fashionvision_research.ipynb) · [Model card](MODEL_CARD.md) · [Documentation](#documentation-center)
+[🖥 Live laboratory](https://brajesh31-dev.github.io/Fashion-MNIST-CNN-Classification-and-Feature-Extraction/) · [🚀 Quick start](#quick-start) · [Research notebook](notebooks/fashionvision_research.ipynb) · [Model card](MODEL_CARD.md) · [📊 Verified experiment](docs/EXPERIMENT-RESULTS.md) · [📚 Documentation](#documentation-center)
 
 Maintained by **[Brajesh Kumar](https://github.com/brajesh31-dev)** · [Official portfolio](https://brajesh31.com/)
 
