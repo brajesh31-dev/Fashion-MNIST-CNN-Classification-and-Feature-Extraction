@@ -104,7 +104,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Deploy reviewed static site
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
   live:
     needs: deploy
     runs-on: ubuntu-24.04
