@@ -86,7 +86,7 @@ jobs:
             browser-screenshots/
           if-no-files-found: error
           retention-days: 30
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
   deploy:
