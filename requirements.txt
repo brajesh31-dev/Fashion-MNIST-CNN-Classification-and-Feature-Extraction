@@ -1,4 +1,4 @@
-tensorflow>=2.19,<2.21
+tensorflow>=2.22.0,<2.23
 numpy>=1.26,<2.3
 scikit-learn>=1.9.1,<2
 matplotlib>=3.9,<4
